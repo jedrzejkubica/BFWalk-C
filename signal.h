@@ -39,7 +39,7 @@
     k'th predecessor of node j, ie. predecessors[offsets[j] + k].
 
     Ideally this "signal" would be propagated along all "paths" from i to j,
-    normalized by the in-degree of j, and multiuplying by an attenuation factor
+    normalized by the out-degree of i, and multiuplying by an attenuation factor
     alpha at each step. However counting paths is hard, so instead we propagate
     along walks but avoiding backtracks and loops back to the starting node i.
 */
