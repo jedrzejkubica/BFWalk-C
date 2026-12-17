@@ -23,7 +23,7 @@
 
 /*
   For each edge i->j defined by offset (in a compactAdjacency), store
-  alpha * w(i->j) / sumOfWeights(edges incoming to j)
+  alpha * w(i->j) / sumOfWeights(edges outgoing from i)
   in normFactorVector->data[offset]
 */
 typedef struct {

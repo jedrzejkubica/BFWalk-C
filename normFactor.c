@@ -35,26 +35,23 @@ normFactorVector *buildNormFactorVector(compactAdjacencyMatrix *compact, float a
     normFactorVector *normFactVec = mallocOrDie(sizeof(normFactorVector), "E: OOM for normFactVector\n");
     normFactVec->data = mallocOrDie(sizeof(float) * sumDegrees, "E: OOM for normFact\n");
 
-    // set to 0.0 (all-zeroes is not guaranteed to be 0.0)
-    for (size_t i = 0; i < sumDegrees; i++)
-        normFactVec->data[i] = 0;
+    // sumOfOutgoingWeights[i] will be the sum of outgoing weights from node i
+    double *sumOfOutgoingWeights = mallocOrDie(nbNodes * sizeof(double), "E: OOM for normFactVector\n");
+    // init to 0.0
+    for (size_t i = 0; i < nbNodes; i++)
+        sumOfOutgoingWeights[i] = 0.0;
+    for (size_t offset = 0; offset < sumDegrees; offset++)
+        sumOfOutgoingWeights[compact->predecessors[offset]] += compact->weights[offset];
 
-    for (size_t j = 0; j < nbNodes; j++) {
-        double sumOfWeights = 0; // higher precision (double) for running sum
-        for (size_t offset = compact->offsets[j]; offset < compact->offsets[j + 1]; offset++)
-            sumOfWeights += compact->weights[offset];
-        // convert to float for normFactVec but make sure it fits
-        float sumAsFloat = (float)sumOfWeights;
-        if (isinf(sumAsFloat)) {
-            fprintf(stderr, "ERROR: sum of weights incoming to node %lu too large\n", j);
-            exit(1);
-        }
-        if (sumAsFloat != 0)
-            for (size_t offset = compact->offsets[j]; offset < compact->offsets[j + 1]; offset++)
-                // i is implicit here, it is compact->predecessors[offset]
-                normFactVec->data[offset] = alpha * compact->weights[offset] * compact->weights[offset] / sumAsFloat;
-        // else it stays zero
-    }
+    // set to 0.0 (all-zeroes is not guaranteed to be 0.0)
+    for (size_t offset = 0; offset < sumDegrees; offset++)
+        normFactVec->data[offset] = 0;
+
+    for (size_t offset = 0; offset < sumDegrees; offset++)
+        if (sumOfOutgoingWeights[compact->predecessors[offset]] > 0)
+            normFactVec->data[offset] = alpha * compact->weights[offset] * compact->weights[offset]
+                / (float)sumOfOutgoingWeights[compact->predecessors[offset]];
+
     return(normFactVec);
 }
 
