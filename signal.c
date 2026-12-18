@@ -75,10 +75,10 @@ signalWithPredMatrix *buildNextSignal(signalWithPredMatrix *signalWithPred, sign
                 if (i != j) {
                     size_t k = compact->predecessors[offset];
                     sum = signal->data[i * nbNodes + k];
-                    // ignore walks whose last step is backtracking on the previous step
-                    if (compact->offsetsReverseEdge[offset] < sumDegrees) {
-                        sum -= signalWithPred->data[i * sumDegrees + compact->offsetsReverseEdge[offset]];
-                    }
+                    // // ignore walks whose last step is backtracking on the previous step
+                    // if (compact->offsetsReverseEdge[offset] < sumDegrees) {
+                    //     sum -= signalWithPred->data[i * sumDegrees + compact->offsetsReverseEdge[offset]];
+                    // }
                     sum *= normFactVec->data[offset];
                 }
                 nextSignal->data[i * sumDegrees + offset] = sum;
